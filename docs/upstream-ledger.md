@@ -65,3 +65,16 @@ The operator approved publishing `v2.6.10-sendhil.1` and migrating the synchroni
 ## 2026-10-22 idle UI release authorization
 
 The operator approved committing, pushing and tagging `v2.6.10-sendhil.2`, then updating the shared `claude-config` Git package pin. No upstream integration is included. The change deduplicates successful footer status writes and legacy widget clears by last-observed UI reference while retaining the comparison timer, immediate task/seen updates, host revisions and shutdown fences. The pre-release implementation passed 1,057 default tests on Node 24.20.0 and an independent 16-test UI/lifecycle/host recheck; those are not substitutes for the pinned release-candidate gates. Exact candidate SHA, freshness-first checks, current-host installation and publication outcomes are recorded externally after execution. The prior immutable tag remains the rollback target. No npm publication or reload of running sessions is authorized.
+
+## 2026-12-06 upstream 2.6.12 integration candidate
+
+Reviewed downstream main `ece597358e948e9a66cb92de82ceb222279999b0` (`v2.6.10-sendhil.2`), reviewed upstream main `e9d24fe2b4e088e3f7a62699f1735489e63917ee` (2.6.12), previous integrated upstream `799182ff65d7040732aea23b2001ea860b688531` (2.6.10). Full `merge --no-ff` of upstream main on branch `sync/upstream-2026-12-06`; no selective picks.
+
+| Upstream commit | Classification | Notes |
+| --- | --- | --- |
+| [`252dd3e`](https://github.com/ismailsaleekh/pi-background-tasks/commit/252dd3e) | integrate | Claude Code model policy for `claude-fable-5-2` (same thinking-binding policy as Fable 5.1). |
+| [`11dce47`](https://github.com/ismailsaleekh/pi-background-tasks/commit/11dce47) | superseded | Upstream 2.6.11 version bump; downstream version retained. |
+| [`7e0d6c9`](https://github.com/ismailsaleekh/pi-background-tasks/commit/7e0d6c9) | integrate | Advertised Claude Code version 2.1.280 → 2.1.303 for subscription attribution. |
+| [`e9d24fe`](https://github.com/ismailsaleekh/pi-background-tasks/commit/e9d24fe) | superseded | Upstream 2.6.12 version bump; downstream candidate is `2.6.12-sendhil.1`. |
+
+Authored source and tests (`src/core/anthropic-attribution.ts`, `tests/unit/anthropic-attribution.test.ts`) merged without conflict; the fork had not modified them. Conflicts were confined to version metadata and generated output (`package.json`, `package-lock.json`, `dist/package.json`, `README.md`, `docs/INDEX.md`, `docs/manifest.json`, `docs/subsystems/docs-freshness-gate.md`): the downstream side was kept, the version set to `2.6.12-sendhil.1`, and `dist`/docs regenerated rather than hand-merged. No downstream policy (updater removal, attention footer, host peers, maintenance guards) changes; none is retired. Candidate SHA, executed gates and results are recorded in the external handoff. This entry records a candidate only: push, tag, installation and the shared `claude-config` pin change each still require explicit operator approval, and `v2.6.10-sendhil.2` remains the rollback target. No npm publication is authorized.

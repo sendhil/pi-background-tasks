@@ -3,9 +3,9 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 export const CLAUDE_CODE_SESSION_HEADER = 'X-Claude-Code-Session-Id';
-const CLAUDE_CODE_VERSION = '2.1.280';
+const CLAUDE_CODE_VERSION = '2.1.303';
 const CLAUDE_CODE_ENTRYPOINT = 'sdk-cli';
-const CLAUDE_CODE_USER_AGENT = 'claude-cli/2.1.280 (external, sdk-cli)';
+const CLAUDE_CODE_USER_AGENT = 'claude-cli/2.1.303 (external, sdk-cli)';
 export const ANTHROPIC_1M_CONTEXT_BETA = 'context-1m-2025-08-07';
 export const CLAUDE_CODE_200K_SUBSCRIPTION_CONTEXT_WINDOW = 200_000;
 const CLAUDE_CODE_LEGACY_BETA_VALUES = [
@@ -114,6 +114,7 @@ const CLAUDE_CODE_MODEL_POLICIES = Object.freeze({
     'claude-3-sonnet-20240229': claudeCode200KSubscriptionPolicy('claude-3-sonnet-20240229', CLAUDE_CODE_BETA, 'fixed-budget'),
     'claude-fable-5': claudeCode200KSubscriptionPolicy('claude-fable-5', CLAUDE_CODE_ADAPTIVE_200K_BETA, 'adaptive-effort'),
     'claude-fable-5-1': claudeCode200KSubscriptionPolicy('claude-fable-5-1', CLAUDE_CODE_FABLE_5_1_200K_BETA, 'adaptive-effort', { enforcesThinkingPrefixBinding: true, supportsCacheDiagnostics: true }),
+    'claude-fable-5-2': claudeCode200KSubscriptionPolicy('claude-fable-5-2', CLAUDE_CODE_FABLE_5_1_200K_BETA, 'adaptive-effort', { enforcesThinkingPrefixBinding: true, supportsCacheDiagnostics: true }),
     'claude-haiku-4-5': claudeCode200KSubscriptionPolicy('claude-haiku-4-5', CLAUDE_CODE_BETA, 'fixed-budget'),
     'claude-haiku-4-5-20251001': claudeCode200KSubscriptionPolicy('claude-haiku-4-5-20251001', CLAUDE_CODE_BETA, 'fixed-budget'),
     'claude-opus-4-0': claudeCode200KSubscriptionPolicy('claude-opus-4-0', CLAUDE_CODE_BETA, 'fixed-budget'),
@@ -1028,7 +1029,8 @@ function lineageBindsContainingAssistant(message, lineage) {
 function canTargetReadAnthropicThinking(sourceModel, targetModel) {
     if (sourceModel === targetModel)
         return true;
-    return (targetModel === 'claude-fable-5-1' && CLAUDE_CODE_MODEL_POLICIES[sourceModel] !== undefined);
+    return ((targetModel === 'claude-fable-5-1' || targetModel === 'claude-fable-5-2') &&
+        CLAUDE_CODE_MODEL_POLICIES[sourceModel] !== undefined);
 }
 function initialSignatureEpochPolicy(targetModelId, cacheRetention, compactionBoundarySha256) {
     return {
@@ -1361,7 +1363,7 @@ function buildAnthropicRequest(model, context, options) {
     if (model.reasoning && reasoning !== undefined) {
         if (reasoning === 'off') {
             if (policy.enforcesThinkingPrefixBinding) {
-                throw new Error('Anthropic attribution cannot disable thinking for Claude Fable 5.1');
+                throw new Error(`Anthropic attribution cannot disable thinking for ${policy.modelId} (thinking-prefix binding)`);
             }
             params['thinking'] = { type: 'disabled' };
             params['temperature'] = options?.temperature ?? 1;

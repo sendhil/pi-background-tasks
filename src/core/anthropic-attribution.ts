@@ -11,9 +11,9 @@ import type {
 
 export const CLAUDE_CODE_SESSION_HEADER = 'X-Claude-Code-Session-Id';
 
-const CLAUDE_CODE_VERSION = '2.1.280';
+const CLAUDE_CODE_VERSION = '2.1.303';
 const CLAUDE_CODE_ENTRYPOINT = 'sdk-cli';
-const CLAUDE_CODE_USER_AGENT = 'claude-cli/2.1.280 (external, sdk-cli)';
+const CLAUDE_CODE_USER_AGENT = 'claude-cli/2.1.303 (external, sdk-cli)';
 export const ANTHROPIC_1M_CONTEXT_BETA = 'context-1m-2025-08-07' as const;
 export const CLAUDE_CODE_200K_SUBSCRIPTION_CONTEXT_WINDOW = 200_000 as const;
 
@@ -256,6 +256,12 @@ const CLAUDE_CODE_MODEL_POLICIES: Record<string, ClaudeCodeModelPolicy> = Object
   ),
   'claude-fable-5-1': claudeCode200KSubscriptionPolicy(
     'claude-fable-5-1',
+    CLAUDE_CODE_FABLE_5_1_200K_BETA,
+    'adaptive-effort',
+    { enforcesThinkingPrefixBinding: true, supportsCacheDiagnostics: true },
+  ),
+  'claude-fable-5-2': claudeCode200KSubscriptionPolicy(
+    'claude-fable-5-2',
     CLAUDE_CODE_FABLE_5_1_200K_BETA,
     'adaptive-effort',
     { enforcesThinkingPrefixBinding: true, supportsCacheDiagnostics: true },
@@ -1760,7 +1766,8 @@ function lineageBindsContainingAssistant(
 function canTargetReadAnthropicThinking(sourceModel: string, targetModel: string): boolean {
   if (sourceModel === targetModel) return true;
   return (
-    targetModel === 'claude-fable-5-1' && CLAUDE_CODE_MODEL_POLICIES[sourceModel] !== undefined
+    (targetModel === 'claude-fable-5-1' || targetModel === 'claude-fable-5-2') &&
+    CLAUDE_CODE_MODEL_POLICIES[sourceModel] !== undefined
   );
 }
 
@@ -2198,7 +2205,9 @@ function buildAnthropicRequest(
   if (model.reasoning && reasoning !== undefined) {
     if (reasoning === 'off') {
       if (policy.enforcesThinkingPrefixBinding) {
-        throw new Error('Anthropic attribution cannot disable thinking for Claude Fable 5.1');
+        throw new Error(
+          `Anthropic attribution cannot disable thinking for ${policy.modelId} (thinking-prefix binding)`,
+        );
       }
       params['thinking'] = { type: 'disabled' };
       params['temperature'] = options?.temperature ?? 1;
